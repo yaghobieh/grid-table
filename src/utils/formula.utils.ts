@@ -1,10 +1,6 @@
 import type { RowData } from '@/types';
 import type { ColumnDefinition } from '@/types/column.types';
-import {
-  FORMULA_ALLOWED_PATTERN,
-  FORMULA_STRICT_WRAPPER_PREFIX,
-  FORMULA_STRICT_WRAPPER_SUFFIX,
-} from '@constants/formula.const';
+import { parseFormula } from './formulaParser.utils';
 import { ZERO } from '@constants/numbers.const';
 
 function getNumericFieldValue<T extends RowData>(
@@ -27,23 +23,11 @@ export function evaluateFormula<T extends RowData>(
   row: T,
   columns: ColumnDefinition<T>[],
 ): number | null {
-  const trimmed = formula.trim();
-  if (!trimmed || !FORMULA_ALLOWED_PATTERN.test(trimmed)) return null;
-
-  let expression = trimmed;
-  const fieldIds = columns.map((col) => col.id).sort((a, b) => b.length - a.length);
-  for (const fieldId of fieldIds) {
-    if (!expression.includes(fieldId)) continue;
-    const value = getNumericFieldValue(row, fieldId, columns);
-    expression = expression.split(fieldId).join(String(value));
-  }
-
-  try {
-    const result = Function(`${FORMULA_STRICT_WRAPPER_PREFIX}${expression}${FORMULA_STRICT_WRAPPER_SUFFIX}`)();
-    return typeof result === 'number' && Number.isFinite(result) ? result : null;
-  } catch {
-    return null;
-  }
+  return parseFormula(
+    formula,
+    columns.map((col) => col.id),
+    (field) => getNumericFieldValue(row, field, columns),
+  );
 }
 
 export function applyFormulaColumns<T extends RowData>(

@@ -1,3 +1,4 @@
+import type { ColorScaleConfig, DataBarConfig } from './extras.types';
 import type { ReactNode, CSSProperties } from 'react';
 import type { ColumnDefinition, ColumnState } from './column.types';
 import type { FilterTreeGroup, FilterValue } from './filter.types';
@@ -84,6 +85,10 @@ export interface TreeConfig {
   idField?: string;
   expandAll?: boolean;
   indentSize?: number;
+  /** Fetches children the first time a row is expanded. */
+  loadChildren?: (row: RowData) => Promise<RowData[]>;
+  /** Marks rows that can expand before their children are loaded. */
+  hasChildren?: (row: RowData) => boolean;
 }
 
 export interface FlatTreeRow<T extends RowData = RowData> {
@@ -311,9 +316,12 @@ export interface RowGroupDropZoneConfig {
 export interface ConditionalFormatRule<T extends RowData = RowData> {
   id?: string;
   columnId?: string;
-  when: (row: T, value: unknown) => boolean;
+  /** Omit to apply to every cell of the column. */
+  when?: (row: T, value: unknown) => boolean;
   className?: string;
   cellStyle?: CSSProperties;
+  colorScale?: boolean | ColorScaleConfig;
+  dataBar?: boolean | DataBarConfig;
 }
 
 export interface ConditionalFormatConfig<T extends RowData = RowData> {

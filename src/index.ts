@@ -296,3 +296,19 @@ export {
   formatPaginationInfo,
   resolveCollapsedColumnIds,
 } from './utils';
+
+// 1.1.9
+export { buildAskPrompt, sanitizeAskAnswer, describeColumns } from './utils/askTable.utils';
+export type {
+  ColorScaleConfig,
+  DataBarConfig,
+  ColumnStats,
+  DataSourceQuery,
+  DataSourceResult,
+  GridDataSource,
+  RangeChartType,
+  RangeChartConfig,
+  AskTableColumn,
+  AskTableAnswer,
+  AskTableConfig,
+} from './types';

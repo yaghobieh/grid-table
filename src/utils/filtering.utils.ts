@@ -24,7 +24,8 @@ export function defaultFilter(
   filterValue: unknown,
   operator: FilterOperator
 ): boolean {
-  if (filterValue === null || filterValue === undefined || filterValue === EMPTY_STRING) {
+  const unary = operator === FILTER_OP_IS_EMPTY || operator === FILTER_OP_IS_NOT_EMPTY;
+  if (!unary && (filterValue === null || filterValue === undefined || filterValue === EMPTY_STRING)) {
     return true;
   }
 

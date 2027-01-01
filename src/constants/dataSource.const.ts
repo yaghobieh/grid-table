@@ -1,0 +1,2 @@
+export const DATA_SOURCE_CACHE_SIZE = 10;
+export const DATA_SOURCE_DEBOUNCE_MS = 200;

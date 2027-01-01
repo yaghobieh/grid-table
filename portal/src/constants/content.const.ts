@@ -18,6 +18,7 @@ export const FOOTER_LINKS: FooterLink[] = [
 ];
 
 export const VERSIONS: VersionInfo[] = [
+  { version: '1.1.9', date: '2027-01-01' },
   { version: '1.1.8', date: '2026-11-05' },
   { version: '1.1.7', date: '2026-10-11' },
   { version: '1.1.6', date: '2026-09-10' },
@@ -36,7 +37,8 @@ export const VERSIONS: VersionInfo[] = [
 ];
 
 export const DEMOS: DemoMeta[] = [
-  { id: 'release-1-1-8', icon: 'SparklesIcon', path: '/demos/release-1-1-8', tag: 'New' },
+  { id: 'release-1-1-9', icon: 'SparklesIcon', path: '/demos/release-1-1-9', tag: 'New' },
+  { id: 'release-1-1-8', icon: 'SparklesIcon', path: '/demos/release-1-1-8' },
   { id: 'release-1-1-7', icon: 'SparklesIcon', path: '/demos/release-1-1-7' },
   { id: 'release-1-1-6', icon: 'PaletteIcon', path: '/demos/release-1-1-6' },
   { id: 'release-1-1-5', icon: 'SparklesIcon', path: '/demos/release-1-1-5' },

@@ -42,8 +42,8 @@ export const he: TranslationStrings = {
     forgeStackEcosystem: 'אקוסיסטם ForgeStack',
     worksWith: 'חלק מ־ForgeStack המלא',
     showcaseTitle: 'תראו',
-    showcaseDescription: 'טבלת צוות עם משרדים, עימוד וחבילת שפה — 1.1.8.',
-    trailerTitle: 'Grid Table 1.1.8',
+    showcaseDescription: "טבלת צוות עם משרדים, עימוד וחבילת שפה — 1.1.9.",
+    trailerTitle: 'Grid Table 1.1.9',
     showcase: {
       finance: { title: 'מצב פיננסי', description: 'מחירים בזמן אמת, גרפים קטנים, P&L חי.' },
       hr: { title: 'HR ונתוני עץ', description: 'תרשימי ארגון, הרחבה/כיווץ, היררכיה.' },
@@ -56,6 +56,7 @@ export const he: TranslationStrings = {
       basic: 'מיון · סינון · עימוד · בחירה · גרירה',
       themeBuilder: '🎨  רקע · הדגשה · גבול · רדיוס',
       'theme-playground': 'צבע · גופן · מרווח · גריד חי',
+      'release-1-1-9': "שאל את הטבלה · נתוני שרת · תרשימים · אקסל",
       'release-1-1-8': 'עריכה מרובה · כותרות מקוננות · מסנן מותאם · חלון עמודות',
       'release-1-1-7': 'שפה · עימוד · sparkline · פאנל',
       'release-1-1-6': 'כותרת · עמודות · col[1] · col[4]',
@@ -89,6 +90,7 @@ export const he: TranslationStrings = {
       search: 'חיפוש בכל עמודה',
     },
     marqueeItems: [
+      "1.1.9 — שאל את הטבלה, נתוני שרת, אקסל, תרשימים",
       '1.1.8 — עריכה מרובה, כותרות מקוננות, מסנן מותאם, חלון עמודות',
       'טבלה עם גלילה ניידת כברירת מחדל · פריסת כרטיסים אופציונלית',
       'lazyLoad באצוות לגלילות ארוכות',
@@ -145,6 +147,7 @@ export const he: TranslationStrings = {
       title: 'כותרות קבוצת עמודות',
       description: 'כותרות colspan אמיתיות עם columnGroups + alignColumnGroups.',
     },
+    'release-1-1-9': { title: "שאל את הטבלה, נתוני שרת ותרשימים", description: "שורות מהשרת, עץ בטעינה עצלה, ייצוא לאקסל, סקאלות צבע, תרשים מבחירה, שינוי שם כותרת ו-ref לשליטה מהקוד." },
     'release-1-1-8': {
       title: 'עריכה מרובה, כותרות מקוננות וחלון עמודות',
       description: 'ערך אחד על הבחירה, קבוצות מקוננות, מסנן משלך, חלון עמודות ופיבוט מהשרת.',
@@ -366,6 +369,22 @@ export const he: TranslationStrings = {
     ],
   },
 
+  release119Demo: {
+    title: "שאל את הטבלה, נתוני שרת ותרשימים",
+    description: "שורות מהשרת, עץ בטעינה עצלה, ייצוא לאקסל, סקאלות צבע, תרשים מבחירה, שינוי שם כותרת ו-ref לשליטה מהקוד.",
+    bullets: ["הקלידו “north over 1000, highest first” בתיבה. ההדגמה משתמשת במפענח מקומי; חברו מודל משלכם.", "גררו על תאי Revenue כדי לקבל תרשים.", "העיפרון בכותרת משנה את שם העמודה.", "dataSource טוען עמוד אחד בכל פעם ושומר אותו במטמון.", "פתחו תיקייה כדי לטעון את הילדים שלה.", "עמודת Profit היא נוסחה שמחושבת בלי eval.", "פסי נתונים, סקאלת צבע וכלל שמסמן רווחיות שלילית."],
+    sortRevenue: "מיון לפי הכנסות",
+    clearSort: "ביטול מיון",
+    exportCsv: "ייצוא CSV",
+    askPlaceholder: "נסו: north over 1000, highest first",
+    serverTitle: "מקור נתונים משרת",
+    treeTitle: "עץ בטעינה עצלה",
+    mainTitle: "עיצוב, תרשימים, שאלות, שינוי שם, ref ואירועים",
+    eventsLabel: "אירועים",
+    fixesTitle: "תוקן ב-1.1.9",
+    fixes: ["ייצוא CSV והעתקה כבר לא מאפשרים לתא לרוץ כנוסחה; עברית ב-CSV נקראת נכון באקסל.", "נוסחאות עמודה כבר לא מריצות JavaScript, וערכים שליליים עובדים.", "כותרת ההדפסה וה-PDF עוברת escaping.", "סינון גדול מ, קטן מ, בין ומתוך מסנן עכשיו לפי ערך.", "onRowSelect, onSort, onFilter, onError, conditionalFormat ו-tableRef עובדים עכשיו.", "הטבלה חושפת role=\"grid\" עם אינדקסים לשורות ולעמודות.", "הייבוא grid-table/hooks ו-grid-table/context עובד.", "החבילה מסומנת \"use client\"; נדרש React 18 ומעלה."],
+  },
+
   release118Demo: {
     title: 'עריכה מרובה, כותרות מקוננות וחלון עמודות',
     description: 'שמירת ערך אחד על הבחירה, כותרת אב, מסנן משלך, חלון לעמודות רחבות ופיבוט דרך onQuery.',
@@ -464,6 +483,7 @@ export const he: TranslationStrings = {
     release116: 'העתקה — צבעי כותרת ועמודות (GridTableTheme, header, col[1, 4])',
     release117: 'העתקה — יכולות 1.1.7 (locale, פאנל, sparkline, תוסף)',
     release118: 'העתקה — עריכה מרובה, כותרות, מסנן, חלון עמודות',
+    release119: "העתקה — ref, עיצוב, תרשים, שאלות, dataSource",
     touchGestures: 'העתקה — מחוות מגע',
   },
 
@@ -536,6 +556,7 @@ export const he: TranslationStrings = {
     description: 'כל גרסה ושיפור — מתועד כאן.',
     latest: 'אחרון',
     versions: {
+      '1.1.9': { highlights: ["חדש: שאל את הטבלה: משפט הופך לסינון ומיון, עם מודל משלכם", "חדש: מקור נתונים משרת עם מטמון, ועץ בטעינה עצלה", "חדש: ייצוא ‎.xlsx אמיתי, סקאלות צבע, פסי נתונים ותרשימים", "חדש: שינוי שם כותרת ו-tableRef", "תוקן: ייצוא CSV והעתקה כבר לא מאפשרים לתא לרוץ כנוסחה; עברית ב-CSV נקראת נכון באקסל.", "תוקן: נוסחאות עמודה כבר לא מריצות JavaScript, וערכים שליליים עובדים.", "תוקן: כותרת ההדפסה וה-PDF עוברת escaping.", "תוקן: סינון גדול מ, קטן מ, בין ומתוך מסנן עכשיו לפי ערך.", "תוקן: onRowSelect, onSort, onFilter, onError, conditionalFormat ו-tableRef עובדים עכשיו.", "תוקן: הטבלה חושפת role=\"grid\" עם אינדקסים לשורות ולעמודות.", "תוקן: הייבוא grid-table/hooks ו-grid-table/context עובד.", "תוקן: החבילה מסומנת \"use client\"; נדרש React 18 ומעלה.", "/demos/release-1-1-9"] },
       '1.1.8': {
         highlights: [
           'עריכה מרובה כותבת ערך אחד על טווח או על שורות שנבחרו',

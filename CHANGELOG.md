@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `react` and `react-dom` peer range is `>=18`, which the Bear dependency already required.
 - `GridTable.tsx` was split into smaller components and hooks; unit tests added (`npm test`).
 
+### Fixed in light mode and Bear controls
+
+- The column menu (⋮) is visible in light mode.
+- Ask your table and the chart type switch use Bear `Input` and `Button`.
+
 ## [1.1.8] - 2026-11-05
 
 ### Added

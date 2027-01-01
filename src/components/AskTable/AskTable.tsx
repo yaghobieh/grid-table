@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Button, Input } from '@forgedevstack/bear';
 import type { AskTableAnswer, AskTableColumn, AskTableConfig } from '@/types';
 import { buildAskPrompt, sanitizeAskAnswer } from '@/utils/askTable.utils';
 import {
@@ -44,10 +45,10 @@ export function AskTable({ config, columns, onAnswer }: AskTableProps): ReactNod
 
   return (
     <form className="gt-ask" onSubmit={submit}>
-      <input value={question} placeholder={placeholder} aria-label={placeholder} onChange={(e) => setQuestion(e.target.value)} />
-      <button type="submit" className="toolbar-action-button" disabled={busy}>
+      <Input size="sm" value={question} placeholder={placeholder} aria-label={placeholder} onChange={(e) => setQuestion(e.target.value)} />
+      <Button type="submit" size="sm" variant="outline" disabled={busy}>
         {busy ? ASK_TABLE_BUSY : ASK_TABLE_BUTTON}
-      </button>
+      </Button>
       {message && <span className="gt-ask-error" role="alert">{message}</span>}
     </form>
   );

@@ -1,7 +1,13 @@
 import { useState, type ReactNode } from 'react';
+import { Button } from '@forgedevstack/bear';
 import type { RangeChartType } from '@/types';
 import type { RangeChartData } from '@/utils/rangeChart.utils';
-import { RANGE_CHART_HEIGHT, RANGE_CHART_TYPES } from './RangeChart.consts';
+import {
+  RANGE_CHART_ACTIVE_VARIANT,
+  RANGE_CHART_HEIGHT,
+  RANGE_CHART_IDLE_VARIANT,
+  RANGE_CHART_TYPES,
+} from './RangeChart.consts';
 import { PieSlices } from './PieSlices';
 import { SeriesChart } from './SeriesChart';
 
@@ -20,9 +26,16 @@ export function RangeChart({ data, title, type = 'bar', height = RANGE_CHART_HEI
       <div className="gt-range-chart-types">
         <strong>{title}</strong>
         {RANGE_CHART_TYPES.map((option) => (
-          <button key={option} type="button" aria-pressed={option === active} onClick={() => setActive(option)}>
+          <Button
+            key={option}
+            type="button"
+            size="xs"
+            variant={option === active ? RANGE_CHART_ACTIVE_VARIANT : RANGE_CHART_IDLE_VARIANT}
+            aria-pressed={option === active}
+            onClick={() => setActive(option)}
+          >
             {option}
-          </button>
+          </Button>
         ))}
       </div>
       {active === 'pie' ? (

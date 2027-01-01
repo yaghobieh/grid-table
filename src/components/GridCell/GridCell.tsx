@@ -1,3 +1,6 @@
+import type { ColumnDefinition } from '@/types';
+import { useGridExtras } from '@/context/GridExtrasContext';
+import { resolveConditionalCellFormat } from '@/utils/conditionalFormat.utils';
 import type { ReactNode } from 'react';
 import { useMemo, useCallback, useRef, useEffect, useState } from 'react';
 import clsx from 'clsx';
@@ -136,7 +139,9 @@ export function GridCell<T extends RowData = RowData>({
   const alignClass = GRID_CELL_ALIGN_CLASSES[align];
   const stickyClass = sticky ? `sticky-${sticky}` : EMPTY_STRING;
   const valueClassName = clsx('grid-cell-value', !isAutoSized && GRID_CELL_TRUNCATE_CLASS);
-  const mergedCellStyle = useMemo(() => ({ ...cellStyle, ...column.cellStyle }), [cellStyle, column.cellStyle]);
+  const { conditionalFormat, columnStats } = useGridExtras();
+  const format = resolveConditionalCellFormat(row as RowData, column as ColumnDefinition<RowData>, conditionalFormat, columnStats?.get(column.id));
+  const mergedCellStyle = { ...cellStyle, ...column.cellStyle, ...format.style };
 
   const shouldHighlight =
     state.globalFilter &&
@@ -252,6 +257,7 @@ export function GridCell<T extends RowData = RowData>({
         hasSubCell && 'grid-cell--has-sub',
         isAutoSized && 'grid-cell--auto-sized',
         column.cellClassName,
+        format.className,
         className,
         comment && CELL_COMMENT_HAS_CLASS,
       )}
@@ -261,7 +267,8 @@ export function GridCell<T extends RowData = RowData>({
         ...(colSpan > ONE ? { flexGrow: colSpan } : {}),
         ...(rowSpan > ONE ? { ['--gt-span-rows' as string]: String(rowSpan) } : {}),
       }}
-      role="cell"
+      role="gridcell"
+      aria-colindex={colIndex != null ? colIndex + ONE : undefined}
       data-column-id={column.id}
       data-row-index={rowIndex}
       data-col-index={colIndex}

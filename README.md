@@ -8,7 +8,7 @@
   <img src="docs/brand/badge-1-1-5.png" alt="1.1.7" height="28" />
 </p>
 
-**@forgedevstack/grid-table** v1.1.7 — A powerful, feature-rich data grid for React with 40+ features including **paging summary**, **en/es/he locale packs**, **responsive column collapse**, **column tool panel**, **selection-scoped status sums**, **sparklines**, **feature plugins**, **GridTableTheme**, **part tokens** (header / columns / col[n]), **pivot-lite**, **row group drop-zone**, **cell span**, **row height**, **cell comments**, **RTL**, **saved views**, **advanced filter builder**, **pinned row groups**, **column formulas**, **window virtualization**, **range selection + copy/paste + fill handle**, **touch swipe actions**, **infinite scroll**, cell editing, multi-format export, keyboard navigation, context menu, tree data, row reordering, frozen rows, undo/redo, print mode, and **server-driven (manual) pagination**. Zero-config SCSS styling. Part of [ForgeStack](https://forgedevstack.dev).
+**@forgedevstack/grid-table** v1.1.9 — A powerful, feature-rich data grid for React with 40+ features including **paging summary**, **en/es/he locale packs**, **responsive column collapse**, **column tool panel**, **selection-scoped status sums**, **sparklines**, **feature plugins**, **GridTableTheme**, **part tokens** (header / columns / col[n]), **pivot-lite**, **row group drop-zone**, **cell span**, **row height**, **cell comments**, **RTL**, **saved views**, **advanced filter builder**, **pinned row groups**, **column formulas**, **window virtualization**, **range selection + copy/paste + fill handle**, **touch swipe actions**, **infinite scroll**, cell editing, multi-format export, keyboard navigation, context menu, tree data, row reordering, frozen rows, undo/redo, print mode, and **server-driven (manual) pagination**. Zero-config SCSS styling. Part of [ForgeStack](https://forgedevstack.dev).
 
 ## Features
 
@@ -86,6 +86,42 @@
 - **Context API** — No prop drilling, access state from anywhere
 - **TypeScript** — Full type safety
 - **Accessible** — ARIA attributes and keyboard navigation
+
+## New in 1.1.9
+
+```tsx
+const ref = useRef<GridTableRef<Deal>>(null);
+
+<GridTable
+  data={deals}
+  columns={columns}
+  tableRef={ref}                      // ref.current.setSorting('revenue', 'desc')
+  editableHeaders
+  onColumnRename={(id, header) => save(id, header)}
+  rangeSelection={{ enabled: true }}
+  rangeChart={{ enabled: true }}      // bar, line or pie from the selected cells
+  conditionalFormat={{ rules: [
+    { columnId: 'revenue', dataBar: true },
+    { columnId: 'margin', colorScale: true },   // 6-digit hex for custom colors
+  ] }}
+  askTable={{ ask: async ({ prompt }) => JSON.parse(await myModel(prompt)) }}
+  enableExport={['csv', 'excel']}     // excel is a real .xlsx
+/>
+```
+
+**Server data source** — pass `data={[]}` and `dataSource`. Pages are cached and stale requests are aborted.
+
+```tsx
+<GridTable
+  data={[]}
+  columns={columns}
+  dataSource={{ getRows: async (query, signal) => fetchDeals(query, signal) }}  // -> { rows, total }
+/>
+```
+
+**Lazy tree** — `treeData={{ enabled: true, hasChildren: (row) => row.folder, loadChildren: fetchChildren }}`.
+
+`askTable` calls only the function you give it. The built prompt holds the question, column names and types, not row data. The answer is checked against known columns and operators.
 
 ## Installation
 

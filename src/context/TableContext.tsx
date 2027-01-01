@@ -22,6 +22,7 @@ import { DEFAULT_THEME, DEFAULT_TRANSLATIONS, DEFAULT_TABLE_CONFIG } from '../co
 import { resolveGridLocale } from '../i18n/gridLocales';
 import { ZERO, ONE, MOBILE_BREAKPOINT, DESKTOP_BREAKPOINT } from '../constants';
 import { evaluateFilterTree } from '../utils/filterTree.utils';
+import { defaultFilter } from '../utils/filtering.utils';
 
 const TableContext = createContext<TableContextValue<RowData> | null>(null);
 
@@ -178,6 +179,13 @@ export function TableProvider<T extends RowData>({
         actions.setSorting(columnId, newDirection);
       },
 
+      applyView: ({ filters, sorting, globalFilter }) => {
+        dispatch({ type: TABLE_ACTION.SET_FILTERS, payload: filters ?? [] });
+        dispatch({ type: TABLE_ACTION.SET_SORTING, payload: sorting ?? [] });
+        dispatch({ type: TABLE_ACTION.SET_GLOBAL_FILTER, payload: globalFilter ?? '' });
+        dispatch({ type: TABLE_ACTION.SET_PAGE, payload: ONE });
+      },
+
       clearSorting: () => dispatch({ type: TABLE_ACTION.SET_SORTING, payload: [] }),
 
       setFilter: (columnId: string, value: unknown, operator: FilterOperator = 'contains') => {
@@ -207,17 +215,11 @@ export function TableProvider<T extends RowData>({
       setPage: (page: number) => dispatch({ type: TABLE_ACTION.SET_PAGE, payload: page }),
       setPageSize: (pageSize: number) => dispatch({ type: TABLE_ACTION.SET_PAGE_SIZE, payload: pageSize }),
 
-      selectRow: (id: string | number) => {
-        const newSet = new Set(state.selectedIds);
-        newSet.add(id);
-        dispatch({ type: TABLE_ACTION.SET_SELECTED_IDS, payload: newSet });
-      },
+      selectRow: (id: string | number) =>
+        dispatch({ type: TABLE_ACTION.UPDATE_ID, payload: { key: 'selectedIds', id, present: true } }),
 
-      deselectRow: (id: string | number) => {
-        const newSet = new Set(state.selectedIds);
-        newSet.delete(id);
-        dispatch({ type: TABLE_ACTION.SET_SELECTED_IDS, payload: newSet });
-      },
+      deselectRow: (id: string | number) =>
+        dispatch({ type: TABLE_ACTION.UPDATE_ID, payload: { key: 'selectedIds', id, present: false } }),
 
       toggleRow: (id: string | number) => {
         if (state.selectedIds.has(id)) {
@@ -234,17 +236,11 @@ export function TableProvider<T extends RowData>({
 
       deselectAll: () => dispatch({ type: TABLE_ACTION.SET_SELECTED_IDS, payload: new Set() }),
 
-      expandRow: (id: string | number) => {
-        const newSet = new Set(state.expandedIds);
-        newSet.add(id);
-        dispatch({ type: TABLE_ACTION.SET_EXPANDED_IDS, payload: newSet });
-      },
+      expandRow: (id: string | number) =>
+        dispatch({ type: TABLE_ACTION.UPDATE_ID, payload: { key: 'expandedIds', id, present: true } }),
 
-      collapseRow: (id: string | number) => {
-        const newSet = new Set(state.expandedIds);
-        newSet.delete(id);
-        dispatch({ type: TABLE_ACTION.SET_EXPANDED_IDS, payload: newSet });
-      },
+      collapseRow: (id: string | number) =>
+        dispatch({ type: TABLE_ACTION.UPDATE_ID, payload: { key: 'expandedIds', id, present: false } }),
 
       toggleRowExpansion: (id: string | number) => {
         if (state.expandedIds.has(id)) {
@@ -391,29 +387,7 @@ export function TableProvider<T extends RowData>({
           return column.filterFn(value, filterValue, filter.operator);
         }
 
-        const strValue = String(value ?? '').toLowerCase();
-        const strFilter = String(filterValue ?? '').toLowerCase();
-
-        switch (filter.operator) {
-          case 'equals':
-            return strValue === strFilter;
-          case 'notEquals':
-            return strValue !== strFilter;
-          case 'contains':
-            return strValue.includes(strFilter);
-          case 'notContains':
-            return !strValue.includes(strFilter);
-          case 'startsWith':
-            return strValue.startsWith(strFilter);
-          case 'endsWith':
-            return strValue.endsWith(strFilter);
-          case 'isEmpty':
-            return !value || strValue === '';
-          case 'isNotEmpty':
-            return value && strValue !== '';
-          default:
-            return strValue.includes(strFilter);
-        }
+        return defaultFilter(value, filterValue, filter.operator);
       });
     });
     }

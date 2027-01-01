@@ -42,6 +42,7 @@ import {
   TOUCH_SWIPE_ACTION_WIDTH_PX,
 } from '@constants/touchGestures.const';
 import { invokeSwipeAction, useTouchGestures } from '@/hooks/useTouchGestures';
+import { ARIA_FIRST_BODY_ROW } from '@constants/aria.const';
 
 export function GridRow<T extends RowData = RowData>({
   row,
@@ -202,6 +203,7 @@ export function GridRow<T extends RowData = RowData>({
             : {}),
         }}
         role="row"
+        aria-rowindex={rowIndex + ARIA_FIRST_BODY_ROW}
         aria-selected={isSelected}
         aria-disabled={isDisabled}
         onClick={handleClick}

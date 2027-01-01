@@ -5,6 +5,37 @@ All notable changes to grid-table will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.9] - 2027-01-01
+
+### Added
+
+- **Ask your table** — `askTable.ask` turns a sentence into filters and sorting with your own model. Only column names and types are put in the prompt.
+- **Server data source** — `dataSource.getRows` handles paging, sorting and filtering, with an abortable request and a page cache.
+- **Lazy tree** — `treeData.loadChildren` and `treeData.hasChildren`.
+- **Excel export** — `excel` now downloads a real `.xlsx` file.
+- **Color scales and data bars** — `colorScale` and `dataBar` on `conditionalFormat.rules`. `when` is now optional.
+- **Range chart** — `rangeChart.enabled` draws a bar, line or pie chart from the selected range.
+- **Header rename** — `editableHeaders`, `columnHeaders`, `onColumnRename`.
+- **`tableRef`** — scroll, select, filter, sort, page and export from code.
+- `onQueryChange` prop, and `buildAskPrompt`, `sanitizeAskAnswer`, `describeColumns` exports.
+
+### Fixed
+
+- CSV and toolbar clipboard export escape cells that a spreadsheet would run as a formula. CSV includes a UTF-8 BOM.
+- Column formulas are parsed instead of run with `Function()`. Negative values work.
+- The print / PDF title is escaped.
+- `greaterThan`, `lessThan`, `greaterThanOrEqual`, `lessThanOrEqual`, `between`, `in` and `notIn` filters were treated as `contains`.
+- `onRowSelect`, `onSort`, `onFilter`, `onError`, `conditionalFormat` and `tableRef` were accepted and ignored.
+- The `./hooks` and `./context` package exports pointed to files that were not built.
+- Consecutive `selectRow` / `expandRow` calls now compose.
+
+### Changed
+
+- `role="grid"` with row and column indexes replaces `role="table"`; cells are `gridcell`.
+- The bundle starts with `"use client"`.
+- `react` and `react-dom` peer range is `>=18`, which the Bear dependency already required.
+- `GridTable.tsx` was split into smaller components and hooks; unit tests added (`npm test`).
+
 ## [1.1.8] - 2026-11-05
 
 ### Added

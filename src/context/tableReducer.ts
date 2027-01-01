@@ -52,6 +52,13 @@ export function tableReducer<T extends RowData>(
       return { ...state, ...action.payload };
     case TABLE_ACTION.SET_TRANSLATIONS:
       return { ...state, translations: action.payload };
+    case TABLE_ACTION.UPDATE_ID: {
+      const { key, id, present } = action.payload;
+      const next = new Set(state[key]);
+      if (present) next.add(id);
+      else next.delete(id);
+      return { ...state, [key]: next };
+    }
     default:
       return state;
   }

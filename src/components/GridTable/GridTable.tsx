@@ -98,6 +98,22 @@ import {
 } from '@constants/keyboard.const';
 import { DEFAULT_COLUMN_VIRTUAL_OVERSCAN, DEFAULT_LAZY_BATCH_SIZE, DEFAULT_LAZY_INITIAL_ROWS, ONE, SKELETON_ROWS, TABLET_BREAKPOINT, ZERO } from '@constants/numbers.const';
 import { resolveTableEffects } from './GridTable.utils';
+import { useContextMenuActions } from './hooks/useContextMenuActions';
+import { useRangeKeyboard } from './hooks/useRangeKeyboard';
+import { useLazyRows } from './hooks/useLazyRows';
+import { useColumnHeaders } from './hooks/useColumnHeaders';
+import { GridPaginationBar } from './GridPaginationBar';
+import { ToolbarExportActions } from './ToolbarExportActions';
+import { AskTable } from '../AskTable';
+import { RangeChart } from '../RangeChart';
+import { GridExtrasContext, type GridExtrasValue } from '@/context/GridExtrasContext';
+import { useDataSource } from '@/hooks/useDataSource';
+import { useGridApi } from '@/hooks/useGridApi';
+import { useGridCallbacks } from '@/hooks/useGridCallbacks';
+import { describeColumns } from '@/utils/askTable.utils';
+import { resolveColumnStats } from '@/utils/colorScale.utils';
+import { buildRangeChartData } from '@/utils/rangeChart.utils';
+import type { DataSourceQuery } from '@/types';
 
 function GridTableContent<T extends RowData>({
   data,
@@ -127,11 +143,15 @@ function GridTableContent<T extends RowData>({
   onRowClick,
   onRowDoubleClick,
   onCellClick,
-  onRowSelect: _onRowSelect,
-  onSort: _onSort,
-  onFilter: _onFilter,
+  onRowSelect,
+  onSort,
+  onFilter,
   onPageChange,
-  onError: _onError,
+  onError,
+  tableRef,
+  onQueryChange,
+  askTable,
+  rangeChart,
   onRetry,
   getRowId,
   getRowClassName,
@@ -177,7 +197,8 @@ function GridTableContent<T extends RowData>({
   onAdvancedFilterChange,
   rowGroups,
   columnGroups,
-  conditionalFormat: _conditionalFormat,
+  conditionalFormat,
+  onRenameColumn,
   masterDetail,
   virtualize,
   density: densityProp,
@@ -200,8 +221,11 @@ function GridTableContent<T extends RowData>({
 }: Omit<GridTableComponentProps<T>, 'theme' | 'translations' | 'mobileBreakpoint' | 'filterConfig' | 'sortConfig'> & {
   advancedFilterWhere?: import('@/types/filter.types').FilterTreeGroup | null;
   onAdvancedFilterChange?: (where: import('@/types/filter.types').FilterTreeGroup | null) => void;
+  onQueryChange?: (query: DataSourceQuery) => void;
+  onRenameColumn?: (columnId: string, header: string) => void;
 }): ReactNode {
-  const { state, actions, computed } = useTableContext<T>();
+  const context = useTableContext<T>();
+  const { state, actions, computed } = context;
   const { density: bearDensity } = useBearDensityOptional();
   const density = resolveTableDensity(densityProp, bearDensity);
   const savedViewsApi = useSavedViews(savedViews);
@@ -275,86 +299,10 @@ function GridTableContent<T extends RowData>({
 
   const tree = useTreeData(data, treeConfig);
 
-  const defaultCtxActions = useMemo((): ContextMenuAction<T>[] => {
-    const acts: ContextMenuAction<T>[] = [];
-    if (contextMenuConfig?.showCopy !== false) {
-      acts.push({
-        id: 'copy',
-        label: CONTEXT_MENU_COPY_CELL,
-        shortcut: RANGE_COPY_SHORTCUT,
-        onClick: (ctx) => navigator.clipboard?.writeText(ctx.value == null ? '' : String(ctx.value)),
-      });
-    }
-    if (rangeSelection?.enabled && rangeSelection.enableCopy !== false) {
-      acts.push({
-        id: RANGE_COPY_MENU_ID,
-        label: RANGE_COPY_MENU_LABEL,
-        shortcut: RANGE_COPY_SHORTCUT,
-        onClick: () => {
-          copyRangeToClipboard(rangeRowsRef.current, visibleColsRef.current, rangeApi.range);
-        },
-      });
-    }
-    if (rangeSelection?.enabled && rangeSelection.enableCut !== false && enableCellEdit) {
-      acts.push({
-        id: RANGE_CUT_MENU_ID,
-        label: RANGE_CUT_MENU_LABEL,
-        shortcut: RANGE_CUT_SHORTCUT,
-        onClick: () => {
-          const range = rangeApi.range;
-          if (!range) return;
-          copyRangeToClipboard(rangeRowsRef.current, visibleColsRef.current, range);
-          clearRangeCells(rangeRowsRef.current, visibleColsRef.current, range, (row, columnId, value) => {
-            const rowId = getRowId
-              ? getRowId(row)
-              : 'id' in row
-                ? (row.id as string | number)
-                : rangeRowsRef.current.indexOf(row);
-            onCellEditRef.current?.(rowId, columnId, value);
-          });
-        },
-      });
-    }
-    if (contextMenuConfig?.showFilter !== false) {
-      acts.push({
-        id: 'filter',
-        label: CONTEXT_MENU_FILTER_VALUE,
-        onClick: (ctx) => actions.setFilter(ctx.columnId, ctx.value, 'equals'),
-      });
-    }
-    if (contextMenuConfig?.showPin !== false) {
-      acts.push({
-        id: 'pin-left',
-        label: CONTEXT_MENU_PIN_LEFT,
-        onClick: (ctx) => {
-          const cs = state.columnStates.find(c => c.id === ctx.columnId);
-          actions.pinColumn(ctx.columnId, cs?.pinned === 'left' ? null : 'left');
-        },
-      });
-      acts.push({
-        id: 'pin-right',
-        label: CONTEXT_MENU_PIN_RIGHT,
-        onClick: (ctx) => {
-          const cs = state.columnStates.find(c => c.id === ctx.columnId);
-          actions.pinColumn(ctx.columnId, cs?.pinned === 'right' ? null : 'right');
-        },
-      });
-    }
-    if (contextMenuConfig?.showHide !== false) {
-      acts.push({
-        id: 'divider-hide',
-        label: '',
-        divider: true,
-        onClick: () => {},
-      });
-      acts.push({
-        id: 'hide',
-        label: CONTEXT_MENU_HIDE,
-        onClick: (ctx) => actions.toggleColumnVisibility(ctx.columnId),
-      });
-    }
-    return [...acts, ...(contextMenuConfig?.actions ?? [])];
-  }, [contextMenuConfig, actions, state.columnStates, rangeSelection, rangeApi.range, enableCellEdit, getRowId]);
+  const defaultCtxActions = useContextMenuActions<T>({
+    config: contextMenuConfig, actions, columnStates: state.columnStates, rangeSelection, rangeApi,
+    enableCellEdit, getRowId, rangeRowsRef, visibleColsRef, onCellEditRef,
+  });
 
   const openContextMenuAt = useCallback((row: T, rowIndex: number, x: number, y: number, columnId = '') => {
     if (!contextMenuConfig?.enabled) return;
@@ -409,13 +357,6 @@ function GridTableContent<T extends RowData>({
 
   const fx = useMemo(() => resolveTableEffects(tableEffects), [tableEffects]);
 
-  const shouldShowExport = useCallback((format: 'csv' | 'json' | 'excel' | 'pdf'): boolean => {
-    if (enableExport === true) return true;
-    if (enableExport === format) return true;
-    if (Array.isArray(enableExport)) return enableExport.includes(format);
-    return false;
-  }, [enableExport]);
-
   const didInitExpand = useRef(false);
   useEffect(() => {
     if (defaultExpandedIds && defaultExpandedIds.length > 0 && !didInitExpand.current) {
@@ -424,34 +365,7 @@ function GridTableContent<T extends RowData>({
     }
   }, [defaultExpandedIds, actions]);
 
-  const lazyEnabled = lazyLoad?.enabled ?? false;
-  const lazyInitial = lazyLoad?.initialRows ?? DEFAULT_LAZY_INITIAL_ROWS;
-  const lazyBatch = lazyLoad?.batchSize ?? DEFAULT_LAZY_BATCH_SIZE;
-  const [lazyVisibleCount, setLazyVisibleCount] = useState(lazyEnabled ? lazyInitial : Infinity);
-  const [lazyLoading, setLazyLoading] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (lazyEnabled) setLazyVisibleCount(lazyInitial);
-  }, [lazyEnabled, lazyInitial, state.data.length]);
-
-  useEffect(() => {
-    if (!lazyEnabled || !sentinelRef.current) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && !lazyLoading) {
-          setLazyLoading(true);
-          setTimeout(() => {
-            setLazyVisibleCount((prev) => prev + lazyBatch);
-            setLazyLoading(false);
-          }, 300);
-        }
-      },
-      { rootMargin: '100px' }
-    );
-    observer.observe(sentinelRef.current);
-    return () => observer.disconnect();
-  }, [lazyEnabled, lazyBatch, lazyLoading]);
+  const lazy = useLazyRows(lazyLoad, state.data.length);
 
   const getRowIdFn = useCallback(
     (row: T): string | number => {
@@ -658,9 +572,9 @@ function GridTableContent<T extends RowData>({
 
   const displayData = useMemo(() => {
     const baseRows = displayPipeline.bodyRows;
-    if (!lazyEnabled) return baseRows;
-    return baseRows.slice(0, lazyVisibleCount);
-  }, [lazyEnabled, lazyVisibleCount, displayPipeline.bodyRows]);
+    if (!lazy.enabled) return baseRows;
+    return baseRows.slice(0, lazy.visibleCount);
+  }, [lazy.enabled, lazy.visibleCount, displayPipeline.bodyRows]);
 
   const virtualizeConfig = useMemo(() => resolveVirtualizeConfig(virtualize), [virtualize]);
   const virtualizationEnabled = shouldEnableVirtualization(displayData.length, virtualizeConfig);
@@ -795,91 +709,11 @@ function GridTableContent<T extends RowData>({
     [infiniteApi, virtualizationEnabled, virtualWindow, syncFillFocusFromPointer],
   );
 
-  useEffect(() => {
-    if (!rangeSelection?.enabled) return;
-    const handleRangeKeys = async (event: KeyboardEvent) => {
-      if (event.key === KEY_ESCAPE && !kbIsEditing) {
-        if (rangeApi.range) {
-          event.preventDefault();
-          rangeApi.clearRange();
-        }
-        return;
-      }
-
-      if (
-        event.shiftKey &&
-        !kbIsEditing &&
-        (event.key === KEY_ARROW_UP ||
-          event.key === KEY_ARROW_DOWN ||
-          event.key === KEY_ARROW_LEFT ||
-          event.key === KEY_ARROW_RIGHT)
-      ) {
-        const maxRow = Math.max(ZERO, displayData.length - ONE);
-        const maxCol = Math.max(ZERO, visibleCols.length - ONE);
-        const next = rangeApi.extendWithArrowKey(event.key, maxRow, maxCol, focusedCell);
-        if (next) {
-          event.preventDefault();
-          setFocusedCell(next);
-        }
-        return;
-      }
-
-      const meta = event.metaKey || event.ctrlKey;
-      if (!meta || !rangeApi.range) return;
-
-      if (event.key.toLowerCase() === KEY_C && rangeSelection.enableCopy !== false) {
-        event.preventDefault();
-        copyRangeToClipboard(displayData, visibleCols, rangeApi.range);
-        return;
-      }
-
-      if (event.key.toLowerCase() === KEY_X && rangeSelection.enableCut !== false && enableCellEdit) {
-        event.preventDefault();
-        copyRangeToClipboard(displayData, visibleCols, rangeApi.range);
-        clearRangeCells(displayData, visibleCols, rangeApi.range, (row, columnId, value) => {
-          onCellEditRef.current?.(getRowIdFn(row), columnId, value);
-        });
-        return;
-      }
-
-      if (!enableCellEdit) return;
-
-      if (event.key.toLowerCase() === KEY_V && rangeSelection.enablePaste !== false) {
-        event.preventDefault();
-        const text = await navigator.clipboard.readText();
-        const matrix = parseClipboardGrid(text);
-        if (matrix.length === 0) return;
-        applyClipboardToRange(matrix, displayData, visibleCols, rangeApi.range, (row, columnId, value) => {
-          const rowId = getRowIdFn(row);
-          onCellEditRef.current?.(rowId, columnId, value);
-          if (flashCells?.enabled !== false) {
-            scheduleFlashRemoval([buildFlashCellKey(rowId, columnId)], activeFlashes, setActiveFlashes, flashCells?.durationMs);
-          }
-        });
-        return;
-      }
-
-      if (event.key.toLowerCase() === FILL_HANDLE_KEY && rangeSelection.fillHandle !== false) {
-        event.preventDefault();
-        applyFillFromCurrentRange();
-      }
-    };
-    window.addEventListener('keydown', handleRangeKeys);
-    return () => window.removeEventListener('keydown', handleRangeKeys);
-  }, [
-    rangeSelection,
-    rangeApi,
-    enableCellEdit,
-    displayData,
-    visibleCols,
-    getRowIdFn,
-    flashCells,
-    activeFlashes,
-    kbIsEditing,
-    focusedCell,
-    setFocusedCell,
-    applyFillFromCurrentRange,
-  ]);
+  useRangeKeyboard<T>({
+    rangeSelection, rangeApi, enableCellEdit, displayData, visibleCols, getRowId: getRowIdFn, flashCells,
+    activeFlashes, setActiveFlashes, isEditing: kbIsEditing, focusedCell, setFocusedCell,
+    onCellEditRef, onFill: applyFillFromCurrentRange,
+  });
 
   useEffect(() => {
     if (!enableFind || !showGlobalFilter) return;
@@ -933,7 +767,50 @@ function GridTableContent<T extends RowData>({
     columnStatePersistence.onStateChange?.(state.columnStates);
   }, [state.columnStates, columnStatePersistence]);
 
-  const hasMoreLazy = lazyEnabled && lazyVisibleCount < computed.paginatedData.length;
+  const hasMoreLazy = lazy.enabled && lazy.visibleCount < computed.paginatedData.length;
+
+  useGridApi<T>(tableRef, {
+    context,
+    container: tableContainerRef,
+    exportRows: exportData,
+    exportColumns,
+    exportFileName,
+  });
+  useGridCallbacks<T>({
+    query: {
+      page: state.page,
+      pageSize: state.pageSize,
+      sorting: state.sorting,
+      filters: state.filters,
+      globalFilter: state.globalFilter,
+    },
+    selectedIds: state.selectedIds,
+    data,
+    getRowId: getRowIdFn,
+    error,
+    onRowSelect,
+    onSort,
+    onFilter,
+    onError,
+    onQueryChange,
+  });
+  const columnStats = useMemo(
+    () => resolveColumnStats(computed.filteredData, tableColumns, conditionalFormat),
+    [computed.filteredData, tableColumns, conditionalFormat],
+  );
+  const extras = useMemo<GridExtrasValue>(
+    () => ({
+      conditionalFormat: conditionalFormat as GridExtrasValue['conditionalFormat'],
+      columnStats,
+      onRenameColumn,
+    }),
+    [conditionalFormat, columnStats, onRenameColumn],
+  );
+  const chartData =
+    rangeChart?.enabled && !rangeApi.isFilling
+      ? buildRangeChartData(displayData, visibleCols, rangeApi.range)
+      : null;
+  const chartColumn = columns.find((column) => column.id === chartData?.valueColumnId);
 
   if (error) {
     const errorMessage = typeof error === 'string' ? error : error.message;
@@ -997,7 +874,6 @@ function GridTableContent<T extends RowData>({
         ...containerStyle,
         ...(rowHeight ? { ['--gt-row-height' as string]: `${resolveDefaultRowHeight(rowHeight)}px` } : {}),
       }}
-      role="table"
       tabIndex={kbConfig?.enabled ? 0 : undefined}
       onKeyDown={kbConfig?.enabled ? kbHandleKeyDown : undefined}
       onMouseUp={rangeSelection?.enabled ? finishRangePointer : undefined}
@@ -1084,56 +960,13 @@ function GridTableContent<T extends RowData>({
           </div>
 
           {enableExport && (
-            <div className="toolbar-export-actions" style={{ display: 'flex', gap: '0.25rem' }}>
-              {shouldShowExport('csv') && (
-                <button
-                  onClick={() => exportToCSV(exportData, exportColumns, exportFileName)}
-                  className="toolbar-action-button"
-                  aria-label="Export CSV"
-                  title="Export CSV"
-                >
-                  <svg className="icon-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </button>
-              )}
-              {shouldShowExport('json') && (
-                <button
-                  onClick={() => exportToJSON(exportData, exportColumns, exportFileName)}
-                  className="toolbar-action-button"
-                  aria-label="Export JSON"
-                  title="Export JSON"
-                >
-                  <svg className="icon-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                  </svg>
-                </button>
-              )}
-              {shouldShowExport('excel') && (
-                <button
-                  onClick={() => exportToExcel(exportData, exportColumns, exportFileName)}
-                  className="toolbar-action-button"
-                  aria-label="Export Excel"
-                  title="Export Excel"
-                >
-                  <svg className="icon-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </button>
-              )}
-              {shouldShowExport('pdf') && (
-                <button
-                  onClick={() => exportToPDF(exportData, exportColumns, exportFileName, printConfig?.title)}
-                  className="toolbar-action-button"
-                  aria-label="Export PDF"
-                  title="Export PDF"
-                >
-                  <svg className="icon-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                  </svg>
-                </button>
-              )}
-            </div>
+            <ToolbarExportActions
+              enableExport={enableExport}
+              rows={exportData}
+              columns={exportColumns}
+              fileName={exportFileName}
+              title={printConfig?.title}
+            />
           )}
 
           {autoFit?.enabled && (
@@ -1282,6 +1115,10 @@ function GridTableContent<T extends RowData>({
         </div>
       )}
 
+      {askTable && (
+        <AskTable config={askTable} columns={describeColumns(columns)} onAnswer={actions.applyView} />
+      )}
+
       {showFilterChips && (
         <FilterChips
           filters={state.filters}
@@ -1300,6 +1137,10 @@ function GridTableContent<T extends RowData>({
           }
         }}
         className="grid-table-container overflow-auto"
+        role="grid"
+        aria-rowcount={computed.effectiveTotalItems + ONE}
+        aria-colcount={visibleCols.length}
+        aria-multiselectable={enableRowSelection || undefined}
         style={virtualizationEnabled ? { maxHeight: dimensions?.maxHeight ? undefined : '480px' } : undefined}
         onScroll={handleContainerScroll}
       >
@@ -1462,8 +1303,8 @@ function GridTableContent<T extends RowData>({
               }
             />
             {hasMoreLazy && (
-              <div ref={sentinelRef} className="gt-lazy-sentinel" style={{ padding: '0.75rem', textAlign: 'center' }}>
-                {lazyLoading && (
+              <div ref={lazy.sentinelRef} className="gt-lazy-sentinel" style={{ padding: '0.75rem', textAlign: 'center' }}>
+                {lazy.loading && (
                   lazyLoad?.loadingContent ?? (
                     <div className="gt-lazy-loader" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', opacity: 0.6 }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="gt-spin">
@@ -1513,44 +1354,22 @@ function GridTableContent<T extends RowData>({
         )}
       </div>
 
+      {chartData && (
+        <RangeChart
+          data={chartData}
+          title={typeof chartColumn?.header === 'string' ? chartColumn.header : chartData.valueColumnId}
+          type={rangeChart?.type}
+          height={rangeChart?.height}
+        />
+      )}
+
       {showPagination && !isEmpty && (
-        <div className={`grid-pagination ${classNames.pagination ?? ''}`} style={styles.pagination} role="navigation" aria-label="Pagination">
-          <div className="grid-pagination-info">
-            <Typography component="span" variant="body2" color="secondary">
-              {formatPaginationInfo(
-                paginationConfig?.info ?? state.translations.info,
-                (state.page - ONE) * state.pageSize + ONE,
-                Math.min(state.page * state.pageSize, computed.effectiveTotalItems),
-                computed.effectiveTotalItems,
-              )}
-            </Typography>
-            <Typography component="span" variant="caption" color="secondary" className="bear-sr-only">{state.translations.rowsPerPage}</Typography>
-            <Select
-              value={String(state.pageSize)}
-              onChange={(value) => {
-                const pageSize = Number(value);
-                actions.setPageSize(pageSize);
-                onPageChange?.(1, pageSize);
-              }}
-              options={(paginationConfig?.pageSizeOptions ?? [10, 20, 50, 100]).map((size) => ({ value: String(size), label: String(size) }))}
-              size="sm"
-            />
-          </div>
-          <div className="grid-pagination-controls">
-            <BearPagination
-              count={Math.max(1, computed.totalPages)}
-              page={state.page}
-              onChange={(page) => {
-                actions.setPage(page);
-                onPageChange?.(page, state.pageSize);
-              }}
-              showFirstLast
-              showPrevNext
-              size="sm"
-              variant="outlined"
-            />
-          </div>
-        </div>
+        <GridPaginationBar
+          config={paginationConfig}
+          className={classNames.pagination}
+          style={styles.pagination}
+          onPageChange={onPageChange}
+        />
       )}
 
       {features?.map((feature) => (
@@ -1607,21 +1426,27 @@ function GridTableContent<T extends RowData>({
     </div>
   );
 
+  const provided = <GridExtrasContext.Provider value={extras}>{tableContent}</GridExtrasContext.Provider>;
+
   if (themeClass || hasGridThemeVars) {
     return (
       <div className={themeClass ?? undefined} style={hasGridThemeVars ? gridThemeVars : undefined}>
-        {tableContent}
+        {provided}
       </div>
     );
   }
-  return tableContent;
+  return provided;
 }
 
 export function GridTable<T extends RowData = RowData>({
-  data,
-  columns,
-  loading = false,
-  error = null,
+  data: dataProp,
+  columns: columnsProp,
+  loading: loadingProp = false,
+  error: errorProp = null,
+  dataSource,
+  editableHeaders = false,
+  columnHeaders,
+  onColumnRename,
   theme,
   translations,
   locale,
@@ -1642,6 +1467,14 @@ export function GridTable<T extends RowData = RowData>({
   columnStatePersistence,
   ...props
 }: GridTableComponentProps<T>): ReactNode {
+  const server = useDataSource(dataSource);
+  const data = dataSource ? server.rows : dataProp;
+  const loading = dataSource ? server.loading : loadingProp;
+  const error = errorProp ?? server.error;
+  const { columns, renameColumn } = useColumnHeaders(columnsProp, columnHeaders, onColumnRename);
+  const resolvedPagination = dataSource
+    ? { ...paginationConfig, manualPagination: true, totalRowCount: server.total }
+    : paginationConfig;
   const [studioData, setStudioData] = useState(data);
   const [studioOpen, setStudioOpen] = useState(true);
   const [advancedFilterWhere, setAdvancedFilterWhere] = useState(advancedFilter?.where ?? null);
@@ -1655,9 +1488,10 @@ export function GridTable<T extends RowData = RowData>({
   const effectiveFilterConfig = useMemo(
     () => ({
       ...filterConfig,
+      ...(dataSource ? { manualFiltering: true } : {}),
       advancedFilter: advancedFilterWhere,
     }),
-    [filterConfig, advancedFilterWhere],
+    [filterConfig, advancedFilterWhere, dataSource],
   );
   useEffect(() => {
     if (studio) setStudioData(data);
@@ -1679,9 +1513,9 @@ export function GridTable<T extends RowData = RowData>({
       translations={translations}
       locale={locale}
       mobileBreakpoint={mobileBreakpoint}
-      paginationConfig={paginationConfig}
+      paginationConfig={resolvedPagination}
       filterConfig={effectiveFilterConfig}
-      sortConfig={sortConfig}
+      sortConfig={dataSource ? { ...sortConfig, manualSorting: true } : sortConfig}
       enableMultiSort={sortConfig?.multiSort}
       enableMultiSelect={enableMultiSelect}
       getRowId={getRowId}
@@ -1699,7 +1533,9 @@ export function GridTable<T extends RowData = RowData>({
         getRowId={getRowId}
         {...props}
         themeMode={resolvedThemeMode}
-        paginationConfig={paginationConfig}
+        paginationConfig={resolvedPagination}
+        onQueryChange={dataSource ? server.onQueryChange : undefined}
+        onRenameColumn={editableHeaders ? renameColumn : undefined}
         gridThemeVars={gridThemeVars}
         density={resolvedDensity}
         advancedFilter={advancedFilter}

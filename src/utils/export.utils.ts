@@ -1,6 +1,10 @@
 import type { ColumnDefinition } from '../types/column.types';
 import type { RowData } from '../types/row.types';
 import type { AggregationType } from '../types/features.types';
+import { CSV_NEEDS_QUOTES, CSV_UTF8_BOM } from '@constants/export.const';
+import { XLSX_MIME_TYPE } from '@constants/xlsx.const';
+import { neutralizeFormula } from './spreadsheetSafe.utils';
+import { buildXlsx } from './xlsx.utils';
 
 function getCellValue<T extends RowData>(row: T, accessor: ColumnDefinition<T>['accessor']): unknown {
   if (typeof accessor === 'function') return accessor(row);
@@ -8,8 +12,8 @@ function getCellValue<T extends RowData>(row: T, accessor: ColumnDefinition<T>['
 }
 
 function escapeCSV(value: unknown): string {
-  const str = value == null ? '' : String(value);
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  const str = neutralizeFormula(value);
+  if (CSV_NEEDS_QUOTES.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -46,7 +50,7 @@ export function exportToCSV<T extends RowData>(
   const headerRow = cols.map(c => escapeCSV(c.label));
   const rows = data.map(row => cols.map(c => escapeCSV(getCellValue(row, c.col.accessor))));
   const csv = [headerRow.join(','), ...rows.map(r => r.join(','))].join('\n');
-  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${fileName}.csv`);
+  downloadBlob(new Blob([CSV_UTF8_BOM, csv], { type: 'text/csv;charset=utf-8;' }), `${fileName}.csv`);
 }
 
 // ---- JSON ----
@@ -68,7 +72,7 @@ export function exportToJSON<T extends RowData>(
   downloadBlob(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json;charset=utf-8;' }), `${fileName}.json`);
 }
 
-// ---- Excel (SpreadsheetML XML — no dependencies) ----
+// ---- Excel (.xlsx, no dependencies) ----
 export function exportToExcel<T extends RowData>(
   data: T[],
   columns: ColumnDefinition<T>[],
@@ -76,30 +80,11 @@ export function exportToExcel<T extends RowData>(
 ): void {
   if (data.length === 0) return;
   const cols = getColHeaders(columns);
-
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
-  xml += '<?mso-application progid="Excel.Sheet"?>\n';
-  xml += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
-  xml += '<Worksheet ss:Name="Sheet1"><Table>\n';
-
-  xml += '<Row>';
-  cols.forEach(c => { xml += `<Cell><Data ss:Type="String">${escapeXml(c.label)}</Data></Cell>`; });
-  xml += '</Row>\n';
-
-  data.forEach(row => {
-    xml += '<Row>';
-    cols.forEach(c => {
-      const val = getCellValue(row, c.col.accessor);
-      const isNum = typeof val === 'number';
-      const type = isNum ? 'Number' : 'String';
-      const display = val == null ? '' : String(val);
-      xml += `<Cell><Data ss:Type="${type}">${escapeXml(display)}</Data></Cell>`;
-    });
-    xml += '</Row>\n';
-  });
-
-  xml += '</Table></Worksheet></Workbook>';
-  downloadBlob(new Blob([xml], { type: 'application/vnd.ms-excel' }), `${fileName}.xls`);
+  const bytes = buildXlsx(
+    cols.map((c) => c.label),
+    data.map((row) => cols.map((c) => getCellValue(row, c.col.accessor))),
+  );
+  downloadBlob(new Blob([bytes], { type: XLSX_MIME_TYPE }), `${fileName}.xlsx`);
 }
 
 // ---- PDF (generates printable HTML and triggers print) ----
@@ -114,7 +99,7 @@ export function exportToPDF<T extends RowData>(
   const w = window.open('', '_blank');
   if (!w) return;
 
-  let html = `<!DOCTYPE html><html><head><title>${title || fileName}</title>
+  let html = `<!DOCTYPE html><html><head><title>${escapeXml(title || fileName)}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 20px; font-size: 11px; }
     h1 { font-size: 16px; margin-bottom: 8px; }
@@ -155,10 +140,11 @@ export function copyToClipboard<T extends RowData>(
 ): void {
   if (data.length === 0) return;
   const cols = getColHeaders(columns);
-  const header = cols.map(c => c.label).join('\t');
+  const clean = (value: unknown) => neutralizeFormula(value).replace(/[\t\r\n]+/g, ' ');
+  const header = cols.map(c => clean(c.label)).join('\t');
   const rows = data.map(row => cols.map(c => {
     const val = getCellValue(row, c.col.accessor);
-    return val == null ? '' : String(val);
+    return clean(val);
   }).join('\t'));
   const text = [header, ...rows].join('\n');
   navigator.clipboard?.writeText(text);

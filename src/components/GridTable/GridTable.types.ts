@@ -47,6 +47,9 @@ import type {
   Theme,
   Translations,
   GridTableThemeTokens,
+  GridDataSource,
+  AskTableConfig,
+  RangeChartConfig,
   TreeConfig,
   UndoRedoConfig,
 } from '@/types';
@@ -161,5 +164,14 @@ export interface GridTableComponentProps<T extends RowData = RowData> {
   responsive?: boolean | ResponsiveCollapseConfig;
   columnToolPanel?: boolean | ColumnToolPanelConfig;
   features?: GridFeature<T>[];
+  /** Server rows: paging, sorting and filtering are delegated to `getRows`. Pass `data={[]}`. */
+  dataSource?: GridDataSource<T>;
+  /** Lets end users rename column headers. */
+  editableHeaders?: boolean;
+  /** Controlled header names by column id. */
+  columnHeaders?: Record<string, string>;
+  onColumnRename?: (columnId: string, header: string) => void;
+  askTable?: AskTableConfig;
+  rangeChart?: RangeChartConfig;
 }
 

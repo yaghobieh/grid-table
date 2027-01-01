@@ -14,7 +14,6 @@ import { GRID_HEADER_FILTER_ARIA, GRID_HEADER_PIN_ACTIVE_CLASS } from '../GridHe
 import { DATA_COL_ATTR } from '@constants/theme.const';
 import type { GridHeaderCellProps } from './HeaderCell.types';
 import {
-  HEADER_CELL_CONTENT_CLASS,
   HEADER_CELL_FILTER_CLASS,
   HEADER_CELL_ICON_ACTIVE_CLASS,
   HEADER_CELL_ICON_MUTED_CLASS,
@@ -25,7 +24,7 @@ import {
   HEADER_CELL_SORT_INDEX_CLASS,
 } from './HeaderCell.const';
 import { useHeaderCell } from './hooks';
-import { HeaderCellSortIcon } from './helpers';
+import { HeaderCellSortIcon, HeaderTitle } from './helpers';
 
 export function HeaderCell<T extends RowData>(props: GridHeaderCellProps<T>): ReactNode {
   const cell = useHeaderCell(props);
@@ -40,7 +39,7 @@ export function HeaderCell<T extends RowData>(props: GridHeaderCellProps<T>): Re
       {...(props.colIndex != null ? { [DATA_COL_ATTR]: props.colIndex + ONE } : {})}
       {...cell.dragDropProps}
     >
-      <span className={HEADER_CELL_CONTENT_CLASS}>{cell.headerContent}</span>
+      <HeaderTitle columnId={props.column.id} content={cell.headerContent} />
 
       {cell.isSortable && (
         <span className={HEADER_CELL_SORT_CLASS}>

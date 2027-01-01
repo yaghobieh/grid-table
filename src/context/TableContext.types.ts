@@ -52,6 +52,7 @@ export interface TableContextActions<T extends RowData = RowData> {
   setSorting: (columnId: string, direction: SortDirection) => void;
   toggleSorting: (columnId: string) => void;
   clearSorting: () => void;
+  applyView: (view: { filters?: FilterValue[]; sorting?: SortValue[]; globalFilter?: string }) => void;
   setFilter: (columnId: string, value: unknown, operator?: FilterOperator) => void;
   removeFilter: (columnId: string) => void;
   clearFilters: () => void;
@@ -162,4 +163,8 @@ export type TableReducerAction<T extends RowData = RowData> =
   | { type: typeof TABLE_ACTION.SET_CURRENT_BREAKPOINT; payload: 'mobile' | 'tablet' | 'desktop' }
   | { type: typeof TABLE_ACTION.SET_MOBILE_DRAWER; payload: { show: boolean; content: 'filter' | 'sort' | 'columns' | null } }
   | { type: typeof TABLE_ACTION.RESET; payload: Partial<TableContextState<T>> }
-  | { type: typeof TABLE_ACTION.SET_TRANSLATIONS; payload: Translations };
+  | { type: typeof TABLE_ACTION.SET_TRANSLATIONS; payload: Translations }
+  | {
+      type: typeof TABLE_ACTION.UPDATE_ID;
+      payload: { key: 'selectedIds' | 'expandedIds'; id: string | number; present: boolean };
+    };

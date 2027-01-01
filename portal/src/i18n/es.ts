@@ -42,8 +42,8 @@ export const es: TranslationStrings = {
     forgeStackEcosystem: 'Ecosistema ForgeStack',
     worksWith: 'Parte del ForgeStack Completo',
     showcaseTitle: 'Míralo',
-    showcaseDescription: 'Una tabla de personal con oficinas, paginación y un paquete de idioma — 1.1.8.',
-    trailerTitle: 'Grid Table 1.1.8',
+    showcaseDescription: "Una tabla de personal con oficinas, paginación y un paquete de idioma — 1.1.9.",
+    trailerTitle: 'Grid Table 1.1.9',
     showcase: {
       finance: { title: 'Modo Finanzas', description: 'Cotizaciones en tiempo real, gráficos, P&L en vivo — datos que nunca duermen.' },
       hr: { title: 'RRHH y Datos Jerárquicos', description: 'Organigramas, expandir/contraer, jerarquía — visualiza tu organización.' },
@@ -56,6 +56,7 @@ export const es: TranslationStrings = {
       basic: 'Ordenar · Filtrar · Paginar · Seleccionar · Arrastrar',
       themeBuilder: '🎨  fondo · acento · borde · radio',
       'theme-playground': 'Color · tipo · espacio · grid en vivo',
+      'release-1-1-9': "Pregunta a tu tabla · datos del servidor · gráficos · Excel",
       'release-1-1-8': 'Edición masiva · cabeceras anidadas · filtro propio · ventana de columnas',
       'release-1-1-7': 'Idioma · páginas · sparkline · panel',
       'release-1-1-6': 'Encabezado · columnas · col[1] · col[4]',
@@ -89,6 +90,7 @@ export const es: TranslationStrings = {
       search: 'Busca en cada columna',
     },
     marqueeItems: [
+      "1.1.9 — pregunta a tu tabla, datos del servidor, Excel, gráficos",
       '1.1.8 — edición masiva, cabeceras anidadas, filtros propios, ventana de columnas',
       'Tabla con scroll móvil por defecto · apilado opcional',
       'lazyLoad por lotes en regiones largas',
@@ -149,6 +151,7 @@ export const es: TranslationStrings = {
       description:
         'Cabeceras colspan nativas con columnGroups + alignColumnGroups — Catalog y Performance abarcan sus columnas hijas.',
     },
+    'release-1-1-9': { title: "Pregunta a tu tabla, datos del servidor y gráficos", description: "Filas del servidor, árbol diferido, exportación a Excel, escalas de color, gráficos desde una selección, renombrar cabeceras y una ref imperativa." },
     'release-1-1-8': {
       title: 'Edición masiva, cabeceras anidadas y ventana de columnas',
       description: 'Un valor en la selección, grupos anidados, filtro propio, columnas en ventana y un pivot desde el servidor.',
@@ -374,6 +377,22 @@ export const es: TranslationStrings = {
     ],
   },
 
+  release119Demo: {
+    title: "Pregunta a tu tabla, datos del servidor y gráficos",
+    description: "Filas del servidor, árbol diferido, exportación a Excel, escalas de color, gráficos desde una selección, renombrar cabeceras y una ref imperativa.",
+    bullets: ["Escribe “north over 1000, highest first” en la caja. Esta demo usa un analizador local; conecta tu propio modelo.", "Arrastra sobre las celdas de Revenue para graficarlas.", "Usa el lápiz de una cabecera para renombrar la columna.", "dataSource carga una página cada vez y la guarda en caché.", "Expande una carpeta para cargar sus hijos.", "La columna Profit es una fórmula, evaluada sin eval.", "Barras de datos, escala de color y una regla para márgenes negativos."],
+    sortRevenue: "Ordenar por ingresos",
+    clearSort: "Quitar orden",
+    exportCsv: "Exportar CSV",
+    askPlaceholder: "Prueba: north over 1000, highest first",
+    serverTitle: "Datos del servidor",
+    treeTitle: "Árbol diferido",
+    mainTitle: "Formato, gráficos, preguntas, renombrar, ref y eventos",
+    eventsLabel: "Eventos",
+    fixesTitle: "Corregido en 1.1.9",
+    fixes: ["La exportación CSV y el portapapeles ya no permiten que una celda se ejecute como fórmula; el CSV mantiene el texto Unicode en Excel.", "Las fórmulas de columna ya no ejecutan JavaScript y aceptan valores negativos.", "El título de impresión y PDF se escapa.", "Los filtros mayor, menor, entre y en ahora filtran por valor.", "onRowSelect, onSort, onFilter, onError, conditionalFormat y tableRef ahora funcionan.", "La tabla expone role=\"grid\" con índices de fila y columna.", "Los imports grid-table/hooks y grid-table/context ya resuelven.", "El paquete se marca \"use client\"; se declara React 18 o superior."],
+  },
+
   release118Demo: {
     title: 'Edición masiva, cabeceras anidadas y ventana de columnas',
     description: 'Guarda un valor en la selección, añade una cabecera padre, dibuja tu filtro, recorta columnas anchas y devuelve un pivot con onQuery.',
@@ -473,6 +492,7 @@ export const es: TranslationStrings = {
     release116: 'Copiar — tema 1.1.6 (GridTableTheme, header, col[1, 4])',
     release117: 'Copiar — funciones 1.1.7 (locale, panel, sparkline, plugin)',
     release118: 'Copiar — edición masiva, cabeceras, filtro propio, ventana de columnas',
+    release119: "Copiar — ref, formato, gráficos, preguntas, dataSource",
     touchGestures: 'Copiar — gestos táctiles',
   },
 
@@ -545,6 +565,7 @@ export const es: TranslationStrings = {
     description: 'Cada versión, cada mejora — registrada aquí.',
     latest: 'Última',
     versions: {
+      '1.1.9': { highlights: ["Nuevo: Pregunta a tu tabla: una frase se convierte en filtros y orden, con tu propio modelo", "Nuevo: Datos del servidor con caché y árbol diferido", "Nuevo: Exportación .xlsx real, escalas de color, barras de datos y gráficos", "Nuevo: Renombrar cabeceras y tableRef imperativa", "Corregido: La exportación CSV y el portapapeles ya no permiten que una celda se ejecute como fórmula; el CSV mantiene el texto Unicode en Excel.", "Corregido: Las fórmulas de columna ya no ejecutan JavaScript y aceptan valores negativos.", "Corregido: El título de impresión y PDF se escapa.", "Corregido: Los filtros mayor, menor, entre y en ahora filtran por valor.", "Corregido: onRowSelect, onSort, onFilter, onError, conditionalFormat y tableRef ahora funcionan.", "Corregido: La tabla expone role=\"grid\" con índices de fila y columna.", "Corregido: Los imports grid-table/hooks y grid-table/context ya resuelven.", "Corregido: El paquete se marca \"use client\"; se declara React 18 o superior.", "/demos/release-1-1-9"] },
       '1.1.8': {
         highlights: [
           'La edición masiva escribe un valor en un rango o en las filas seleccionadas',

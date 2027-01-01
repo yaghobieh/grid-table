@@ -42,8 +42,8 @@ export const en: TranslationStrings = {
     forgeStackEcosystem: 'ForgeStack Ecosystem',
     worksWith: 'Part of the Full ForgeStack',
     showcaseTitle: 'See it play',
-    showcaseDescription: 'A staff grid with office pills, paging, and a language pack — 1.1.8.',
-    trailerTitle: 'Grid Table 1.1.8',
+    showcaseDescription: "A staff grid with office pills, paging, and a language pack — 1.1.9.",
+    trailerTitle: 'Grid Table 1.1.9',
     showcase: {
       finance: { title: 'Finance Mode', description: 'Real-time tickers, sparklines, live P&L — data that never sleeps.' },
       hr: { title: 'HR & Tree Data', description: 'Org charts, expand/collapse, hierarchy — visualize your organization.' },
@@ -56,6 +56,7 @@ export const en: TranslationStrings = {
       basic: 'Sort · Filter · Paginate · Select · Drag',
       themeBuilder: '🎨  bg · accent · border · radius',
       'theme-playground': 'Colors · type · spacing · live grid',
+      'release-1-1-9': "Ask your table · server data · charts · Excel export",
       'release-1-1-8': 'Bulk edit · nested headers · custom filter · column window',
       'release-1-1-7': 'Locale · paging · sparkline · column panel',
       'release-1-1-6': 'Header · columns · col[1] · col[4]',
@@ -89,6 +90,7 @@ export const en: TranslationStrings = {
       search: 'Search every column',
     },
     marqueeItems: [
+      "1.1.9 — ask your table, server data, Excel export, charts",
       '1.1.8 — bulk edit, nested headers, custom filters, column windows',
       'Pinned row groups · formula engine · saved views · advanced filter builder',
       'lazyLoad batches for long scroll regions',
@@ -166,6 +168,7 @@ export const en: TranslationStrings = {
       description:
         'Native multi-row colspan headers via columnGroups + alignColumnGroups — Catalog and Performance groups span their child columns.',
     },
+    'release-1-1-9': { title: "Ask your table, server data, and charts", description: "Server rows, lazy tree, Excel export, color scales, charts from a selection, header rename, and an imperative ref." },
     'release-1-1-8': {
       title: 'Bulk edit, nested headers, and column windows',
       description: 'Write one value across a selection, nest column groups, render a custom filter, window wide columns, and load a pivot from the server.',
@@ -392,6 +395,22 @@ export const en: TranslationStrings = {
     ],
   },
 
+  release119Demo: {
+    title: "Ask your table, server data, and charts",
+    description: "Server rows, lazy tree, Excel export, color scales, charts from a selection, header rename, and an imperative ref.",
+    bullets: ["Type “north over 1000, highest first” in the ask box. This demo uses a small offline parser; plug in your own model.", "Drag across the Revenue cells to chart them.", "Use the pencil in a header to rename a column.", "dataSource loads one page at a time and caches it.", "Expand a folder row to load its children.", "The Profit column is a formula, evaluated without eval.", "Data bars, a color scale, and a rule that flags negative margins."],
+    sortRevenue: "Sort by revenue",
+    clearSort: "Clear sort",
+    exportCsv: "Export CSV",
+    askPlaceholder: "Try: north over 1000, highest first",
+    serverTitle: "Server data source",
+    treeTitle: "Lazy tree",
+    mainTitle: "Formatting, charts, ask, rename, ref and events",
+    eventsLabel: "Events",
+    fixesTitle: "Fixed in 1.1.9",
+    fixes: ["CSV and clipboard export no longer let a cell run as a spreadsheet formula; CSV keeps Hebrew text readable in Excel.", "Column formulas no longer execute JavaScript, and negative values work.", "The print and PDF title is escaped.", "Greater than, less than, between and in filters now filter by value.", "onRowSelect, onSort, onFilter, onError, conditionalFormat and tableRef now work.", "The grid exposes role=\"grid\" with row and column indexes.", "The grid-table/hooks and grid-table/context imports resolve.", "The bundle is marked \"use client\"; React 18 or newer is declared."],
+  },
+
   release118Demo: {
     title: 'Bulk edit, nested headers, and column windows',
     description: 'Save one cell across the selection, nest a parent header, draw your own filter, window extra columns, and return a pivot from onQuery.',
@@ -490,6 +509,7 @@ export const en: TranslationStrings = {
     release116: 'Copy — Header and column colors (GridTableTheme, header, col[1, 4])',
     release117: 'Copy — locale, panel, sparkline, features',
     release118: 'Copy — bulk edit, nested headers, custom filter, column window',
+    release119: "Copy — ref, formatting, charts, ask, dataSource",
     touchGestures: 'Copy — touch gestures',
   },
 
@@ -563,6 +583,7 @@ export const en: TranslationStrings = {
     description: 'Every release, every improvement — tracked here.',
     latest: 'Latest',
     versions: {
+      '1.1.9': { highlights: ["New: Ask your table: a sentence becomes filters and sorting, using your own model", "New: Server data source with caching, and lazy tree children", "New: Real .xlsx export, color scales, data bars, charts from a selection", "New: Header rename and an imperative tableRef", "Fixed: CSV and clipboard export no longer let a cell run as a spreadsheet formula; CSV keeps Hebrew text readable in Excel.", "Fixed: Column formulas no longer execute JavaScript, and negative values work.", "Fixed: The print and PDF title is escaped.", "Fixed: Greater than, less than, between and in filters now filter by value.", "Fixed: onRowSelect, onSort, onFilter, onError, conditionalFormat and tableRef now work.", "Fixed: The grid exposes role=\"grid\" with row and column indexes.", "Fixed: The grid-table/hooks and grid-table/context imports resolve.", "Fixed: The bundle is marked \"use client\"; React 18 or newer is declared.", "/demos/release-1-1-9"] },
       '1.1.8': {
         highlights: [
           'Bulk edit writes one saved value across a range or selected rows',

@@ -100,7 +100,7 @@ export const Navbar: FC = () => {
               <span className="font-mono">⌘K</span>
             </Button>
 
-            <a href={NPM_URL} target="_blank" rel="noopener noreferrer">
+            <a href={NPM_URL} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex">
               <Button
                 variant="ghost"
                 size="sm"

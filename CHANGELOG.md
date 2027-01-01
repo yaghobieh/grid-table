@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The column menu (⋮) is visible in light mode.
 - Ask your table and the chart type switch use Bear `Input` and `Button`.
 
+### Portal
+
+- `/demos/release-1-1-9`, changelog and home text (en/es/he).
+- `CURRENT_VERSION` → 1.1.9.
+- New home page: full-width live grid, phone layout, 100,000-row demo, theme switches, releases and FAQ.
+
 ## [1.1.8] - 2026-11-05
 
 ### Added

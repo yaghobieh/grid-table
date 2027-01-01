@@ -218,3 +218,18 @@ code, pre {
     align-items: flex-start;
   }
 }
+
+/* Home page */
+.home-page { max-width: 80rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; color: var(--text-primary); }
+.home-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; align-items: end; margin-bottom: 2rem; }
+.home-title { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 800; line-height: 1.15; margin: 0.75rem 0; }
+.home-muted { color: var(--text-secondary); font-size: 0.9rem; }
+.home-install { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 0.75rem; background: var(--bg-secondary); overflow-x: auto; }
+.home-grid { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.home-section { margin-top: 4rem; min-width: 0; }
+.home-heading { font-size: 1.6rem; font-weight: 800; margin-bottom: 1rem; }
+.home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.home-card { border: 1px solid var(--border-color); border-radius: 0.75rem; background: var(--bg-secondary); padding: 1rem; }
+.home-faq { margin-bottom: 0.5rem; }
+.home-faq summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
+.home-scroll { overflow: auto; }

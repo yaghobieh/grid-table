@@ -233,7 +233,24 @@ export interface TranslationStrings {
     release116: string;
     release117: string;
     release118: string;
+    release119: string;
     touchGestures: string;
+  };
+
+  release119Demo: {
+    title: string;
+    description: string;
+    bullets: string[];
+    sortRevenue: string;
+    clearSort: string;
+    exportCsv: string;
+    askPlaceholder: string;
+    serverTitle: string;
+    treeTitle: string;
+    mainTitle: string;
+    eventsLabel: string;
+    fixesTitle: string;
+    fixes: string[];
   };
 
   release118Demo: {

@@ -16,6 +16,11 @@
   line-height: 1;
 }
 
+.gt-column-menu .gt-column-menu-trigger,
+.gt-column-menu .gt-column-menu-trigger svg {
+  color: var(--gt-text-secondary, #595959);
+}
+
 .gt-column-menu-trigger:hover {
   background-color: var(--gt-bg-hover, #e0e0e0);
 }

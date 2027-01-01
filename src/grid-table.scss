@@ -39,12 +39,11 @@
 .gt-color-scale, .gt-color-scale * { color: #111827 !important; }
 .gt-header-rename-input { min-width: 0; flex: 1; font: inherit; color: inherit; background: var(--gt-bg-primary, #fff); border: 1px solid var(--gt-border, #d1d5db); border-radius: 4px; padding: 0 4px; }
 .gt-ask { display: flex; gap: 0.5rem; padding: 0.5rem 0.75rem; flex-wrap: wrap; align-items: center; }
-.gt-ask input { flex: 1; min-width: 12rem; padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px solid var(--gt-border, #d1d5db); background: var(--gt-bg-primary, #fff); color: inherit; }
+.gt-ask > :first-child { flex: 1; min-width: 12rem; }
+.gt-ask input { background: var(--gt-bg-primary, #fff) !important; color: var(--gt-text-primary, #262626) !important; border: 1px solid var(--gt-border, #d1d5db) !important; }
 .gt-ask-error { color: #dc2626; font-size: 0.8rem; width: 100%; }
 .gt-range-chart { padding: 0.75rem; border-top: 1px solid var(--gt-border, #d1d5db); }
 .gt-range-chart-types { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; }
-.gt-range-chart-types button[aria-pressed='true'] { font-weight: 700; }
-.gt-range-chart-types button { background: none; border: 1px solid var(--gt-border, #d1d5db); border-radius: 4px; color: inherit; cursor: pointer; padding: 0 0.5rem; }
 .gt-range-chart-types strong { margin-right: 0.5rem; }
 .gt-range-chart-pie { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
 .gt-range-chart-pie ul { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; }
